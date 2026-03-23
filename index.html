@@ -1,0 +1,2984 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartTest - 智能测试平台</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+      font-size: 14px;
+      color: #1f2329;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ========== 顶部 Header ========== */
+    .header {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      border-bottom: 1px solid #f0f0f0;
+      flex-shrink: 0;
+      background: #fff;
+      z-index: 100;
+    }
+
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #1677ff;
+      text-decoration: none;
+      margin-right: 20px;
+      flex-shrink: 0;
+    }
+
+    .header-logo svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .header-space {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 14px;
+      color: #1f2329;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+
+    .header-space:hover { background: #f5f5f5; }
+
+    .header-space .space-name {
+      font-weight: 500;
+    }
+
+    .header-space .arrow-icon {
+      color: #8c8c8c;
+      font-size: 12px;
+    }
+
+    .header-star {
+      color: #8c8c8c;
+      cursor: pointer;
+      padding: 4px;
+      margin-left: 4px;
+      font-size: 16px;
+      transition: color 0.2s;
+    }
+
+    .header-star:hover { color: #faad14; }
+
+    .header-right {
+      margin-left: auto;
+    }
+
+    .survey-btn {
+      background: #1677ff;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.2s;
+    }
+
+    .survey-btn:hover { background: #4096ff; }
+
+    /* ========== 主体布局 ========== */
+    .main-layout {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ========== 左侧导航 ========== */
+    .sidebar {
+      width: 168px;
+      background: #fff;
+      border-right: 1px solid #f0f0f0;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: relative;
+      transition: width 0.2s;
+    }
+
+    .sidebar.collapsed { width: 0; overflow: hidden; }
+
+    .sidebar-new-btn {
+      margin: 12px 12px 8px;
+      background: #1677ff;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+
+    .sidebar-new-btn:hover { background: #4096ff; }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 0;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 16px;
+      cursor: pointer;
+      color: #595959;
+      font-size: 14px;
+      border-radius: 0;
+      transition: background 0.15s, color 0.15s;
+      position: relative;
+      white-space: nowrap;
+    }
+
+    .nav-item:hover {
+      background: #f5f7ff;
+      color: #1677ff;
+    }
+
+    .nav-item.active {
+      background: #e8f0fe;
+      color: #1677ff;
+      font-weight: 500;
+    }
+
+    .nav-item .nav-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-divider {
+      height: 1px;
+      background: #f0f0f0;
+      margin: 6px 12px;
+    }
+
+    /* 折叠按钮 */
+    .sidebar-collapse-btn {
+      position: absolute;
+      right: -12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      color: #8c8c8c;
+      font-size: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      transition: all 0.2s;
+    }
+
+    .sidebar-collapse-btn:hover {
+      background: #f0f0f0;
+      color: #1677ff;
+    }
+
+    /* 最近会话 */
+    .sidebar-recent {
+      padding: 8px 16px 4px;
+    }
+
+    .sidebar-recent-title {
+      font-size: 12px;
+      color: #8c8c8c;
+      margin-bottom: 4px;
+    }
+
+    .sidebar-recent-item {
+      font-size: 13px;
+      color: #595959;
+      padding: 4px 0;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sidebar-recent-item .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #52c41a;
+      flex-shrink: 0;
+    }
+
+    /* 底部用户区 */
+    .sidebar-footer {
+      padding: 10px 12px;
+      border-top: 1px solid #f0f0f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .user-name {
+      font-size: 13px;
+      color: #1f2329;
+      flex: 1;
+    }
+
+    .footer-icons {
+      display: flex;
+      gap: 8px;
+      color: #8c8c8c;
+      font-size: 14px;
+    }
+
+    .footer-icons span { cursor: pointer; }
+    .footer-icons span:hover { color: #1677ff; }
+
+    /* ========== 内容区 ========== */
+    .content {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 页面切换 */
+    .page { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+    .page.active { display: flex; }
+
+    /* ========== 首页 ========== */
+    .home-page {
+      background: #fff;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .home-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 760px;
+      padding: 0 24px;
+      margin-top: -60px;
+    }
+
+    .home-greeting {
+      font-size: 26px;
+      font-weight: 600;
+      color: #1f2329;
+      margin-bottom: 28px;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .home-greeting .product-name {
+      color: #1677ff;
+    }
+
+    .home-input-wrapper {
+      width: 100%;
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      border-radius: 12px;
+      padding: 16px 16px 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      margin-bottom: 20px;
+    }
+
+    .home-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      color: #1f2329;
+      background: transparent;
+      resize: none;
+      min-height: 40px;
+      line-height: 1.6;
+    }
+
+    .home-input::placeholder { color: #bfbfbf; }
+
+    .home-input-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+
+    .input-selectors {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-selector {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border: 1px solid #e8e8e8;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #595959;
+      cursor: pointer;
+      background: #fafafa;
+      transition: all 0.2s;
+    }
+
+    .input-selector:hover {
+      border-color: #1677ff;
+      color: #1677ff;
+    }
+
+    .send-btn {
+      width: 36px;
+      height: 36px;
+      background: #1677ff;
+      border: none;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #fff;
+      font-size: 16px;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .send-btn:hover { background: #4096ff; }
+
+    /* 快捷入口 */
+    .quick-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .quick-action-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border: 1px solid #e8e8e8;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #595959;
+      cursor: pointer;
+      background: #fff;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .quick-action-btn:hover {
+      border-color: #1677ff;
+      color: #1677ff;
+      background: #f0f5ff;
+    }
+
+    .quick-action-btn .qa-icon {
+      font-size: 15px;
+    }
+
+    /* 探索使用案例 */
+    .explore-cases {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      color: #8c8c8c;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .explore-cases:hover { color: #1677ff; }
+
+    /* ========== 列表页通用 ========== */
+    .list-page {
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .page-header {
+      padding: 16px 24px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .page-breadcrumb {
+      font-size: 14px;
+      color: #8c8c8c;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .page-breadcrumb .current {
+      color: #1f2329;
+      font-weight: 500;
+    }
+
+    .page-breadcrumb .sep { color: #d9d9d9; }
+
+    /* Tab 栏 */
+    .tab-bar {
+      display: flex;
+      gap: 0;
+    }
+
+    .tab-item {
+      padding: 10px 16px;
+      font-size: 14px;
+      color: #595959;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .tab-item:hover { color: #1677ff; }
+
+    .tab-item.active {
+      color: #1677ff;
+      border-bottom-color: #1677ff;
+      font-weight: 500;
+    }
+
+    .tab-item .tab-count {
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    /* 工具栏 */
+    .toolbar {
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-input-wrapper {
+      display: flex;
+      align-items: center;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      padding: 5px 10px;
+      gap: 6px;
+      background: #fff;
+      transition: border-color 0.2s;
+      min-width: 220px;
+    }
+
+    .search-input-wrapper:focus-within {
+      border-color: #1677ff;
+      box-shadow: 0 0 0 2px rgba(22,119,255,0.1);
+    }
+
+    .search-input-wrapper input {
+      border: none;
+      outline: none;
+      font-size: 14px;
+      color: #1f2329;
+      background: transparent;
+      width: 100%;
+    }
+
+    .search-input-wrapper input::placeholder { color: #bfbfbf; }
+
+    .search-icon { color: #bfbfbf; font-size: 14px; }
+
+    .toolbar-right { margin-left: auto; display: flex; gap: 8px; }
+
+    .btn-default {
+      padding: 5px 14px;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      font-size: 14px;
+      color: #595959;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+
+    .btn-default:hover {
+      border-color: #1677ff;
+      color: #1677ff;
+    }
+
+    .btn-primary {
+      padding: 5px 14px;
+      border: 1px solid #1677ff;
+      border-radius: 6px;
+      font-size: 14px;
+      color: #1677ff;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: #e8f0fe;
+    }
+
+    /* ========== 表格 ========== */
+    .table-wrapper {
+      flex: 1;
+      overflow: auto;
+      padding: 0 24px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead th {
+      padding: 10px 12px;
+      text-align: left;
+      color: #8c8c8c;
+      font-weight: 500;
+      border-bottom: 1px solid #f0f0f0;
+      white-space: nowrap;
+      background: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    thead th .sort-icon {
+      display: inline-flex;
+      flex-direction: column;
+      margin-left: 4px;
+      vertical-align: middle;
+      color: #bfbfbf;
+      font-size: 10px;
+      line-height: 1;
+      gap: 1px;
+    }
+
+    thead th .filter-icon {
+      margin-left: 4px;
+      color: #bfbfbf;
+      cursor: pointer;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #f5f5f5;
+      transition: background 0.15s;
+    }
+
+    tbody tr:hover { background: #fafafa; }
+
+    tbody td {
+      padding: 12px 12px;
+      color: #1f2329;
+      vertical-align: middle;
+    }
+
+    /* 状态标签 */
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .status-dot.success { background: #52c41a; }
+    .status-dot.running { background: #1677ff; }
+    .status-dot.failed { background: #ff4d4f; }
+
+    /* 应用标签 */
+    .app-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .app-tag.frontend {
+      background: #e6f4ff;
+      color: #1677ff;
+      border: 1px solid #bae0ff;
+    }
+
+    /* 处置状态 */
+    .dispose-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .dispose-tag.no-action {
+      background: #f5f5f5;
+      color: #8c8c8c;
+      border: 1px solid #e8e8e8;
+    }
+
+    .dispose-tag.handled {
+      background: #f6ffed;
+      color: #52c41a;
+      border: 1px solid #b7eb8f;
+    }
+
+    /* 操作链接 */
+    .action-link {
+      color: #1677ff;
+      cursor: pointer;
+      font-size: 13px;
+      transition: color 0.2s;
+    }
+
+    .action-link:hover { color: #4096ff; }
+
+    .action-link.danger {
+      color: #ff4d4f;
+    }
+
+    .action-link.danger:hover { color: #ff7875; }
+
+    .action-divider {
+      color: #d9d9d9;
+      margin: 0 4px;
+    }
+
+    /* 版本链接 */
+    .version-link {
+      color: #1677ff;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .version-link:hover { text-decoration: underline; }
+
+    /* 分页 */
+    .pagination {
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      border-top: 1px solid #f0f0f0;
+      flex-shrink: 0;
+    }
+
+    .page-btn {
+      min-width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      font-size: 14px;
+      color: #595959;
+      cursor: pointer;
+      background: #fff;
+      padding: 0 8px;
+      transition: all 0.2s;
+    }
+
+    .page-btn:hover {
+      border-color: #1677ff;
+      color: #1677ff;
+    }
+
+    .page-btn.active {
+      background: #1677ff;
+      border-color: #1677ff;
+      color: #fff;
+    }
+
+    .page-btn.disabled {
+      color: #d9d9d9;
+      cursor: not-allowed;
+      border-color: #d9d9d9;
+    }
+
+    .page-size-select {
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 13px;
+      color: #595959;
+      cursor: pointer;
+      background: #fff;
+      outline: none;
+    }
+
+    .page-total {
+      font-size: 13px;
+      color: #8c8c8c;
+    }
+
+    .page-jump {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #595959;
+    }
+
+    .page-jump input {
+      width: 48px;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 13px;
+      text-align: center;
+      outline: none;
+    }
+
+    /* 任务列表特有 */
+    .url-cell {
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #1677ff;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .url-cell:hover { text-decoration: underline; }
+
+    .dash-cell { color: #bfbfbf; }
+
+    /* 响应式 */
+    @media (max-width: 1200px) {
+      .sidebar { width: 148px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ========== 顶部 Header ========== -->
+<header class="header">
+  <a class="header-logo" href="#" onclick="return false;">
+    <!-- SmartTest Logo SVG -->
+    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="32" height="32" rx="8" fill="#1677ff"/>
+      <path d="M8 16C8 11.582 11.582 8 16 8s8 3.582 8 8-3.582 8-8 8-8-3.582-8-8z" fill="white" fill-opacity="0.3"/>
+      <path d="M12 16l3 3 5-6" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    SmartTest
+  </a>
+
+  <div class="header-space" onclick="return false;">
+    <span class="space-name">DI测试</span>
+    <span class="arrow-icon">▾</span>
+  </div>
+  <span class="header-star" title="收藏">☆</span>
+
+  <div class="header-right">
+    <button class="survey-btn">蚂蚁满意度调研，参与有奖</button>
+  </div>
+</header>
+
+<!-- ========== 主体 ========== -->
+<div class="main-layout">
+
+  <!-- 左侧导航 -->
+  <aside class="sidebar" id="sidebar">
+    <button class="sidebar-new-btn" onclick="return false;">
+      <span>＋</span> 新建任务
+    </button>
+
+    <nav class="sidebar-nav">
+      <div class="nav-item active" id="nav-home" onclick="switchPage('home', this)">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8 1.5L1.5 7v7.5h4.5v-4h4v4h4.5V7L8 1.5z"/>
+          </svg>
+        </span>
+        首页
+      </div>
+      <div class="nav-item" id="nav-release" onclick="switchPage('release', this)">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="3" width="12" height="10" rx="1.5"/>
+            <path d="M5 7h6M5 9.5h4"/>
+          </svg>
+        </span>
+        发布检测
+      </div>
+      <div class="nav-item" onclick="return false;">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="8" cy="8" r="5.5"/>
+            <path d="M8 5.5v3l2 1.5"/>
+          </svg>
+        </span>
+        缺陷列表
+      </div>
+      <div class="nav-item" onclick="return false;">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="8" cy="8" r="5.5"/>
+            <path d="M5.5 8h5M8 5.5v5"/>
+          </svg>
+        </span>
+        批量测试
+      </div>
+      <div class="nav-item" id="nav-tasks" onclick="switchPage('tasks', this)">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2.5 4h11M2.5 8h11M2.5 12h7"/>
+          </svg>
+        </span>
+        任务列表
+      </div>
+      <div class="nav-item" id="nav-cases" onclick="switchPage('cases', this)">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="2" width="12" height="12" rx="1.5"/>
+            <path d="M5 5h6M5 8h6M5 11h4"/>
+            <path d="M10 9.5l1.5 1.5L14 8" stroke="#1677ff" stroke-width="1.5"/>
+          </svg>
+        </span>
+        用例管理
+      </div>
+      <div class="nav-item" id="nav-lowcode" onclick="switchPage('lowcode', this)">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="8" cy="8" r="5.5"/>
+            <path d="M6 8l1.5 1.5L10 6"/>
+          </svg>
+        </span>
+        低代码测试
+      </div>
+
+      <div class="nav-divider"></div>
+
+      <div class="nav-item" onclick="return false;">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="2" width="5" height="5" rx="1"/>
+            <rect x="9" y="2" width="5" height="5" rx="1"/>
+            <rect x="2" y="9" width="5" height="5" rx="1"/>
+            <rect x="9" y="9" width="5" height="5" rx="1"/>
+          </svg>
+        </span>
+        空间配置
+      </div>
+      <div class="nav-item" onclick="return false;">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="8" cy="6" r="2.5"/>
+            <path d="M2.5 13c0-3.038 2.462-5.5 5.5-5.5s5.5 2.462 5.5 5.5"/>
+          </svg>
+        </span>
+        测试账号
+      </div>
+      <div class="nav-item" onclick="return false;">
+        <span class="nav-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M8 2v12M2 8h12"/>
+          </svg>
+        </span>
+        OpenAPI
+      </div>
+    </nav>
+
+    <!-- 最近会话 -->
+    <div class="sidebar-recent">
+      <div class="sidebar-recent-title">最近的会话</div>
+      <div class="sidebar-recent-item">
+        <span class="dot"></span>
+        帮我测试：https://w...
+      </div>
+    </div>
+
+    <!-- 底部用户 -->
+    <div class="sidebar-footer">
+      <div class="user-avatar">礼</div>
+      <span class="user-name">礼穆</span>
+      <div class="footer-icons">
+        <span title="暗色模式">🌙</span>
+        <span title="设置">⊙</span>
+      </div>
+    </div>
+
+    <!-- 折叠按钮 -->
+    <div class="sidebar-collapse-btn" onclick="toggleSidebar()" title="折叠">‹</div>
+  </aside>
+
+  <!-- 内容区 -->
+  <main class="content">
+
+    <!-- ========== 首页 ========== -->
+    <div class="page home-page active" id="page-home">
+      <div class="home-content">
+        <h1 class="home-greeting">
+          晚上好，欢迎 👋 来到 <span class="product-name">SmartTestUI</span>
+        </h1>
+
+        <div class="home-input-wrapper">
+          <textarea
+            class="home-input"
+            placeholder="给我布置一个测试任务"
+            rows="2"
+          ></textarea>
+          <div class="home-input-footer">
+            <div class="input-selectors">
+              <div class="input-selector">
+                蚂蚁主站登录 <span>▾</span>
+              </div>
+              <div class="input-selector">
+                zhenghaonan.zhn <span>▾</span>
+              </div>
+            </div>
+            <button class="send-btn">↑</button>
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <div class="quick-action-btn">
+            <span class="qa-icon">🔍</span>
+            UI 缺陷快速检测
+          </div>
+          <div class="quick-action-btn">
+            <span class="qa-icon">🔔</span>
+            UI 端到端测试
+          </div>
+          <div class="quick-action-btn">
+            <span class="qa-icon">🔔</span>
+            UI 兼容性测试
+          </div>
+          <div class="quick-action-btn">
+            <span class="qa-icon">📋</span>
+            生成百宝箱 P0 用例
+          </div>
+          <div class="quick-action-btn">
+            <span class="qa-icon">📈</span>
+            生成测试分析
+          </div>
+        </div>
+      </div>
+
+      <div class="explore-cases">
+        探索使用案例 ∧
+      </div>
+    </div>
+
+    <!-- ========== 发布检测页 ========== -->
+    <div class="page list-page" id="page-release">
+      <div class="page-header">
+        <div class="page-breadcrumb">
+          <span>智能体云百宝箱社区版</span>
+          <span class="sep">/</span>
+          <span class="current">发布检测记录</span>
+          <span style="color:#bfbfbf; margin-left:4px; cursor:pointer;">⓪</span>
+          <span style="color:#bfbfbf; margin-left:4px; cursor:pointer;">⇗</span>
+        </div>
+        <div class="tab-bar">
+          <div class="tab-item active" onclick="switchTab(this, 'release-all')">
+            全部 <span class="tab-count">470</span>
+          </div>
+          <div class="tab-item" onclick="switchTab(this, 'release-running')">
+            进行中 <span class="tab-count">3</span>
+          </div>
+          <div class="tab-item" onclick="switchTab(this, 'release-success')">
+            执行成功 <span class="tab-count">353</span>
+          </div>
+          <div class="tab-item" onclick="switchTab(this, 'release-failed')">
+            执行失败 <span class="tab-count">114</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div style="margin-left:auto; display:flex; gap:8px; align-items:center;">
+          <div class="search-input-wrapper" style="min-width:200px;">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="请输入迭代id">
+          </div>
+          <button class="btn-default">筛选 ▾</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>检测任务ID <span class="sort-icon"><span>▲</span><span>▼</span></span></th>
+              <th>应用</th>
+              <th>迭代和版本</th>
+              <th>状态</th>
+              <th>开始时间 <span class="sort-icon"><span>▲</span><span>▼</span></span></th>
+              <th>检测耗时 <span class="sort-icon"><span>▲</span><span>▼</span></span></th>
+              <th>检测页面数量</th>
+              <th>发现缺陷个数</th>
+              <th>缺陷处置状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>18700060</td>
+              <td>
+                <span class="app-tag frontend">前端</span>
+                <span class="action-link" style="margin-left:6px;">doraemon-agent-web</span>
+              </td>
+              <td><span class="version-link">0129主站周迭(v3)</span></td>
+              <td><span class="status-tag"><span class="status-dot success"></span>执行成功</span></td>
+              <td>2026-01-26 14:59:17</td>
+              <td>00:03:44</td>
+              <td>1</td>
+              <td>0</td>
+              <td><span class="dispose-tag no-action">无需处理</span></td>
+              <td>
+                <span class="action-link">查看检测结果</span>
+                <span class="action-divider">|</span>
+                <span class="action-link danger">删除</span>
+              </td>
+            </tr>
+            <tr>
+              <td>18700044</td>
+              <td>
+                <span class="app-tag frontend">前端</span>
+                <span class="action-link" style="margin-left:6px;">doraemon-agent-web</span>
+              </td>
+              <td><span class="version-link">循环节点(v7)</span></td>
+              <td><span class="status-tag"><span class="status-dot success"></span>执行成功</span></td>
+              <td>2026-01-26 12:31:12</td>
+              <td>00:06:13</td>
+              <td>1</td>
+              <td>1</td>
+              <td><span class="dispose-tag handled">已处理</span></td>
+              <td>
+                <span class="action-link">查看检测结果</span>
+                <span class="action-divider">|</span>
+                <span class="action-link danger">删除</span>
+              </td>
+            </tr>
+            <tr>
+              <td>18700034</td>
+              <td>
+                <span class="app-tag frontend">前端</span>
+                <span class="action-link" style="margin-left:6px;">doraemon-agent-web</span>
+              </td>
+              <td><span class="version-link">循环节点(v6)</span></td>
+              <td><span class="status-tag"><span class="status-dot success"></span>执行成功</span></td>
+              <td>2026-01-26 11:06:23</td>
+              <td>00:19:17</td>
+              <td>43</td>
+              <td>6</td>
+              <td><span class="dispose-tag handled">已处理</span></td>
+              <td>
+                <span class="action-link">查看检测结果</span>
+                <span class="action-divider">|</span>
+                <span class="action-link danger">删除</span>
+              </td>
+            </tr>
+            <tr>
+              <td>18700028</td>
+              <td>
+                <span class="app-tag frontend">前端</span>
+                <span class="action-link" style="margin-left:6px;">百宝箱公网应用</span>
+              </td>
+              <td><span class="version-link">文件上传&ppt新格式联合迭代(v1)</span></td>
+              <td><span class="status-tag"><span class="status-dot success"></span>执行成功</span></td>
+              <td>2026-01-26 10:38:54</td>
+              <td>00:30:37</td>
+              <td>13</td>
+              <td>3</td>
+              <td><span class="dispose-tag handled">已处理</span></td>
+              <td>
+                <span class="action-link">查看检测结果</span>
+                <span class="action-divider">|</span>
+                <span class="action-link danger">删除</span>
+              </td>
+            </tr>
+            <tr>
+              <td>18300131</td>
+              <td>
+                <span class="app-tag frontend">前端</span>
+                <span class="action-link" style="margin-left:6px;">doraemon-agent-web</span>
+              </td>
+              <td><span class="version-link">0129主站周迭(v2)</span></td>
+              <td><span class="status-tag"><span class="status-dot success"></span>执行成功</span></td>
+              <td>2026-01-23 17:51:41</td>
+              <td>00:03:47</td>
+              <td>1</td>
+              <td>0</td>
+              <td><span class="dispose-tag no-action">无需处理</span></td>
+              <td>
+                <span class="action-link">查看检测结果</span>
+                <span class="action-divider">|</span>
+                <span class="action-link danger">删除</span>
+              </td>
+            </tr>
+            <tr>
+              <td>18300117</td>
+              <td>
+                <span class="app-tag frontend">前端</span>
+                <span class="action-link" style="margin-left:6px;">doraemon-agent-web</span>
+              </td>
+              <td><span class="version-link">0129主站周迭(v1)</span></td>
+              <td><span class="status-tag"><span class="status-dot success"></span>执行成功</span></td>
+              <td>2026-01-23 17:08:56</td>
+              <td>00:04:21</td>
+              <td>1</td>
+              <td>0</td>
+              <td><span class="dispose-tag no-action">无需处理</span></td>
+              <td>
+                <span class="action-link">查看检测结果</span>
+                <span class="action-divider">|</span>
+                <span class="action-link danger">删除</span>
+              </td>
+            </tr>
+            <tr>
+              <td>18300108</td>
+              <td>
+                <span class="app-tag frontend">前端</span>
+                <span class="action-link" style="margin-left:6px;">doraemon-agent-web</span>
+              </td>
+              <td><span class="version-link">【主站】fix-开场白自定义卡payload字段缩减(v1)</span></td>
+              <td><span class="status-tag"><span class="status-dot success"></span>执行成功</span></td>
+              <td>2026-01-23 16:40:29</td>
+              <td>00:08:53</td>
+              <td>1</td>
+              <td>0</td>
+              <td><span class="dispose-tag no-action">无需处理</span></td>
+              <td>
+                <span class="action-link">查看检测结果</span>
+                <span class="action-divider">|</span>
+                <span class="action-link danger">删除</span>
+              </td>
+            </tr>
+            <tr>
+              <td>18300087</td>
+              <td>
+                <span class="app-tag frontend">前端</span>
+                <span class="action-link" style="margin-left:6px;">doraemon-agent-web</span>
+              </td>
+              <td><span class="version-link">服务商入住(v7)</span></td>
+              <td><span class="status-tag"><span class="status-dot success"></span>执行成功</span></td>
+              <td>2026-01-23 14:55:22</td>
+              <td>00:03:30</td>
+              <td>1</td>
+              <td>0</td>
+              <td><span class="dispose-tag no-action">无需处理</span></td>
+              <td>
+                <span class="action-link">查看检测结果</span>
+                <span class="action-divider">|</span>
+                <span class="action-link danger">删除</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <span class="page-btn disabled">‹</span>
+        <span class="page-btn active">1</span>
+        <span class="page-btn">2</span>
+        <span class="page-btn">3</span>
+        <span class="page-btn">4</span>
+        <span class="page-btn">5</span>
+        <span style="color:#8c8c8c; padding:0 4px;">···</span>
+        <span class="page-btn">59</span>
+        <span class="page-btn">›</span>
+        <select class="page-size-select">
+          <option>8 条/页</option>
+          <option>20 条/页</option>
+          <option>50 条/页</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ========== 任务列表页 ========== -->
+    <div class="page list-page" id="page-tasks">
+      <div class="page-header">
+        <div class="page-breadcrumb">
+          <span>智能体云百宝箱社区版</span>
+          <span class="sep">/</span>
+          <span class="current">任务列表</span>
+        </div>
+        <!-- 任务列表无 Tab，直接是工具栏 -->
+      </div>
+
+      <div class="toolbar">
+        <div class="search-input-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" placeholder="请输入域名关键字">
+        </div>
+        <div class="toolbar-right">
+          <button class="btn-default">筛选 ▾</button>
+          <button class="btn-primary">□ 常用用例</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>创建时间 <span class="sort-icon"><span>▲</span><span>▼</span></span></th>
+              <th>测试场景 <span class="filter-icon">▾</span></th>
+              <th>入口页面地址</th>
+              <th>域名</th>
+              <th>部署检测id</th>
+              <th>雨燕id</th>
+              <th>是否存在缺陷 <span class="filter-icon">▾</span></th>
+              <th>是</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>21300227</td>
+              <td>2026-03-20 11:14:30</td>
+              <td><span class="dash-cell">-</span></td>
+              <td><span class="dash-cell">-</span></td>
+              <td><span class="dash-cell">-</span></td>
+              <td><span class="dash-cell">-</span></td>
+              <td><span class="dash-cell">-</span></td>
+              <td>否</td>
+              <td>否</td>
+              <td><span class="action-link">查看会话</span></td>
+            </tr>
+            <tr>
+              <td>21300041</td>
+              <td>2026-03-20 07:19:38</td>
+              <td>UI缺陷快速检测</td>
+              <td class="url-cell" title="https://b.tbox.cn/inc/home">https://b.tbox.cn/inc/home</td>
+              <td>b.tbox.cn</td>
+              <td><span class="dash-cell">-</span></td>
+              <td><span class="dash-cell">-</span></td>
+              <td>是</td>
+              <td>否</td>
+              <td><span class="action-link">查看会话</span></td>
+            </tr>
+            <tr>
+              <td>21101178</td>
+              <td>2026-03-19 23:47:29</td>
+              <td>UI端到端测试</td>
+              <td class="url-cell" title="https://www.tbox.cn/community">https://www.tbox.cn/community</td>
+              <td>www.tbox.cn</td>
+              <td><span class="dash-cell">-</span></td>
+              <td><span class="dash-cell">-</span></td>
+              <td>否</td>
+              <td>否</td>
+              <td><span class="action-link">查看会话</span></td>
+            </tr>
+            <tr>
+              <td>21100756</td>
+              <td>2026-03-19 18:04:41</td>
+              <td><span class="dash-cell">-</span></td>
+              <td class="url-cell" title="https://smarttest.antgroup-inc.cn/space/W250900010/compat_test_config">https://smarttest.antgroup-inc.cn/space/W250900010/compat_test_config</td>
+              <td>smarttest.antgroup-inc.cn</td>
+              <td><span class="dash-cell">-</span></td>
+              <td><span class="dash-cell">-</span></td>
+              <td>否</td>
+              <td>否</td>
+              <td><span class="action-link">查看会话</span></td>
+            </tr>
+            <tr>
+              <td>21100742</td>
+              <td>2026-03-19 17:59:05</td>
+              <td><span class="dash-cell">-</span></td>
+              <td class="url-cell" title="https://smarttest.antgroup-inc.cn/space/W250900010/compat_test_config">https://smarttest.antgroup-inc.cn/space/W250900010/compat_test_config</td>
+              <td>smarttest.antgroup-inc.cn</td>
+              <td><span class="dash-cell">-</span></td>
+              <td><span class="dash-cell">-</span></td>
+              <td>否</td>
+              <td>否</td>
+              <td><span class="action-link">查看会话</span></td>
+            </tr>
+            <tr>
+              <td>18000875</td>
+              <td>2026-03-05 19:01:48</td>
+              <td>UI端到端测试</td>
+              <td class="url-cell" title="https://www.tbox.cn/">https://www.tbox.cn/</td>
+              <td>www.tbox.cn</td>
+              <td><span class="dash-cell">-</span></td>
+              <td><span class="dash-cell">-</span></td>
+              <td>否</td>
+              <td>否</td>
+              <td><span class="action-link">查看会话</span></td>
+            </tr>
+            <tr>
+              <td>18000407</td>
+              <td>2026-03-05 14:50:38</td>
+              <td>UI端到端测试</td>
+              <td class="url-cell" title="https://www.tbox.cn/">https://www.tbox.cn/</td>
+              <td>www.tbox.cn</td>
+              <td><span class="dash-cell">-</span></td>
+              <td><span class="dash-cell">-</span></td>
+              <td>否</td>
+              <td>否</td>
+              <td><span class="action-link">查看会话</span></td>
+            </tr>
+            <tr>
+              <td>18000390</td>
+              <td>2026-03-05 14:43:02</td>
+              <td>UI缺陷快速检测</td>
+              <td class="url-cell" title="https://www.tbox.cn/">https://www.tbox.cn/</td>
+              <td>www.tbox.cn</td>
+              <td><span class="dash-cell">-</span></td>
+              <td><span class="dash-cell">-</span></td>
+              <td>是</td>
+              <td>否</td>
+              <td><span class="action-link">查看会话</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <span class="page-total">共 1115 条</span>
+        <span class="page-btn disabled">‹</span>
+        <span class="page-btn active">1</span>
+        <span class="page-btn">2</span>
+        <span class="page-btn">3</span>
+        <span class="page-btn">4</span>
+        <span class="page-btn">5</span>
+        <span style="color:#8c8c8c; padding:0 4px;">···</span>
+        <span class="page-btn">140</span>
+        <span class="page-btn">›</span>
+        <select class="page-size-select">
+          <option>8 条/页</option>
+          <option>20 条/页</option>
+        </select>
+        <div class="page-jump">
+          跳至 <input type="number" min="1"> 页
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  // 页面切换
+  function switchPage(pageName, navEl) {
+    // 隐藏所有页面
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    // 取消所有导航选中
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+    // 显示目标页面
+    document.getElementById('page-' + pageName).classList.add('active');
+    // 选中导航项
+    navEl.classList.add('active');
+  }
+
+  // Tab 切换（发布检测页内）
+  function switchTab(tabEl, tabId) {
+    tabEl.closest('.tab-bar').querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+    tabEl.classList.add('active');
+  }
+
+  // 侧边栏折叠
+  let sidebarCollapsed = false;
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const btn = sidebar.querySelector('.sidebar-collapse-btn');
+    sidebarCollapsed = !sidebarCollapsed;
+    if (sidebarCollapsed) {
+      sidebar.style.width = '0';
+      sidebar.style.overflow = 'hidden';
+      btn.textContent = '›';
+    } else {
+      sidebar.style.width = '168px';
+      sidebar.style.overflow = '';
+      btn.textContent = '‹';
+    }
+  }
+
+  // 根据时间动态更新问候语
+  function updateGreeting() {
+    const hour = new Date().getHours();
+    let greeting = '你好';
+    if (hour >= 5 && hour < 12) greeting = '早上好';
+    else if (hour >= 12 && hour < 14) greeting = '中午好';
+    else if (hour >= 14 && hour < 18) greeting = '下午好';
+    else greeting = '晚上好';
+
+    const el = document.querySelector('.home-greeting');
+    if (el) {
+      el.innerHTML = `${greeting}，欢迎 👋 来到 <span class="product-name">SmartTestUI</span>`;
+    }
+  }
+
+  updateGreeting();
+
+  // ========== 用例管理数据 ==========
+  let testCases = [
+    {
+      id: 'TC-001',
+      name: '百宝箱首页加载验证',
+      description: '验证百宝箱首页能够正常加载，所有核心模块显示正常',
+      expected: '页面加载成功，标题、导航、内容区域均正常显示',
+      steps: [
+        { step: '打开浏览器，访问百宝箱首页 URL', stepExpect: '页面正常打开，无报错' },
+        { step: '检查页面标题是否正确', stepExpect: '标题显示"百宝箱"' },
+        { step: '检查导航栏各菜单项是否可点击', stepExpect: '所有菜单项响应正常' }
+      ],
+      source: 'manual',
+      createTime: '2026-03-20 10:30:00',
+      status: 'pending'
+    },
+    {
+      id: 'TC-002',
+      name: '用户登录流程测试',
+      description: '验证蚂蚁主站账号登录功能正常',
+      expected: '使用有效账号能够成功登录，跳转到工作台页面',
+      steps: [
+        { step: '访问登录页面', stepExpect: '登录页面正常显示' },
+        { step: '输入工号和密码', stepExpect: '输入框响应正常' },
+        { step: '点击登录按钮', stepExpect: '跳转到工作台，显示用户信息' }
+      ],
+      source: 'lowcode',
+      createTime: '2026-03-21 14:20:00',
+      status: 'passed'
+    },
+    {
+      id: 'TC-003',
+      name: '文件上传功能验证',
+      description: '验证文件上传模块支持 PPT、PDF 等格式',
+      expected: '上传成功后文件列表中可见，支持预览',
+      steps: [
+        { step: '点击上传按钮', stepExpect: '弹出文件选择框' },
+        { step: '选择一个 PDF 文件', stepExpect: '文件名显示在上传区域' },
+        { step: '点击确认上传', stepExpect: '上传进度条显示，完成后列表更新' }
+      ],
+      source: 'manual',
+      createTime: '2026-03-22 09:15:00',
+      status: 'failed'
+    }
+  ];
+
+  let editingCaseId = null;
+
+  // 渲染用例列表
+  function renderCaseList() {
+    const tbody = document.getElementById('case-table-body');
+    if (!tbody) return;
+    if (testCases.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#bfbfbf;padding:40px;">暂无用例，点击"新建用例"创建</td></tr>';
+      return;
+    }
+    tbody.innerHTML = testCases.map(tc => {
+      const sourceTag = tc.source === 'lowcode'
+        ? '<span class="source-tag lowcode">低代码</span>'
+        : '<span class="source-tag manual">手动</span>';
+      const stepsPreview = tc.steps.length > 0
+        ? `<span style="color:#595959;font-size:12px;">共 ${tc.steps.length} 步</span>`
+        : '<span style="color:#bfbfbf;">-</span>';
+      return `<tr>
+        <td style="font-family:monospace;color:#1677ff;">${tc.id}</td>
+        <td style="font-weight:500;">${tc.name}</td>
+        <td style="color:#595959;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${tc.description}">${tc.description}</td>
+        <td style="color:#595959;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${tc.expected}">${tc.expected}</td>
+        <td>${stepsPreview}</td>
+        <td>${sourceTag}</td>
+        <td>
+          <span class="action-link" onclick="runCase('${tc.id}')">执行</span>
+          <span class="action-divider">|</span>
+          <span class="action-link" onclick="openEditCase('${tc.id}')">编辑</span>
+          <span class="action-divider">|</span>
+          <span class="action-link danger" onclick="deleteCase('${tc.id}')">删除</span>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function runCase(caseId) {
+    const tc = testCases.find(c => c.id === caseId);
+    if (!tc) return;
+    tc.status = 'running';
+    renderCaseList();
+    // 跳转到任务执行页面
+    openCaseExecution(tc);
+  }
+
+  function deleteCase(caseId) {
+    const tc = testCases.find(c => c.id === caseId);
+    if (!tc) return;
+    if (!confirm(`确认删除用例「${tc.name}」？`)) return;
+    testCases = testCases.filter(c => c.id !== caseId);
+    renderCaseList();
+    showToast('用例已删除');
+  }
+
+  function openEditCase(caseId) {
+    const tc = testCases.find(c => c.id === caseId);
+    if (!tc) return;
+    editingCaseId = caseId;
+    document.getElementById('case-modal-title').textContent = '编辑用例';
+    document.getElementById('case-form-name').value = tc.name;
+    document.getElementById('case-form-desc').value = tc.description;
+    document.getElementById('case-form-expected').value = tc.expected;
+    renderStepList(tc.steps);
+    document.getElementById('case-modal').style.display = 'flex';
+  }
+
+  function openCreateCase() {
+    editingCaseId = null;
+    document.getElementById('case-modal-title').textContent = '新建用例';
+    document.getElementById('case-form-name').value = '';
+    document.getElementById('case-form-desc').value = '';
+    document.getElementById('case-form-expected').value = '';
+    renderStepList([{ step: '', stepExpect: '' }]);
+    document.getElementById('case-modal').style.display = 'flex';
+  }
+
+  function closeCaseModal() {
+    document.getElementById('case-modal').style.display = 'none';
+  }
+
+  function renderStepList(steps) {
+    const container = document.getElementById('step-list');
+    container.innerHTML = steps.map((s, index) => `
+      <div class="step-row" data-index="${index}">
+        <span class="step-num">${index + 1}</span>
+        <div class="step-inputs">
+          <input class="step-input" placeholder="操作步骤描述" value="${s.step}" oninput="updateStep(${index}, 'step', this.value)">
+          <input class="step-input" placeholder="步骤预期结果" value="${s.stepExpect}" oninput="updateStep(${index}, 'stepExpect', this.value)">
+        </div>
+        <button class="step-del-btn" onclick="removeStep(${index})" title="删除此步骤">×</button>
+      </div>
+    `).join('');
+  }
+
+  let currentSteps = [{ step: '', stepExpect: '' }];
+
+  function updateStep(index, field, value) {
+    if (!currentSteps[index]) return;
+    currentSteps[index][field] = value;
+  }
+
+  function addStep() {
+    const rows = document.querySelectorAll('#step-list .step-row');
+    const steps = Array.from(rows).map(row => ({
+      step: row.querySelector('input:first-of-type').value,
+      stepExpect: row.querySelector('input:last-of-type').value
+    }));
+    steps.push({ step: '', stepExpect: '' });
+    renderStepList(steps);
+  }
+
+  function removeStep(index) {
+    const rows = document.querySelectorAll('#step-list .step-row');
+    const steps = Array.from(rows).map(row => ({
+      step: row.querySelector('input:first-of-type').value,
+      stepExpect: row.querySelector('input:last-of-type').value
+    }));
+    if (steps.length <= 1) { showToast('至少保留一个步骤'); return; }
+    steps.splice(index, 1);
+    renderStepList(steps);
+  }
+
+  function saveCase() {
+    const name = document.getElementById('case-form-name').value.trim();
+    const description = document.getElementById('case-form-desc').value.trim();
+    const expected = document.getElementById('case-form-expected').value.trim();
+    if (!name) { showToast('请填写用例名称'); return; }
+    if (!expected) { showToast('请填写用例预期结果'); return; }
+
+    const rows = document.querySelectorAll('#step-list .step-row');
+    const steps = Array.from(rows).map(row => ({
+      step: row.querySelector('input:first-of-type').value.trim(),
+      stepExpect: row.querySelector('input:last-of-type').value.trim()
+    })).filter(s => s.step);
+
+    if (editingCaseId) {
+      const tc = testCases.find(c => c.id === editingCaseId);
+      if (tc) {
+        tc.name = name;
+        tc.description = description;
+        tc.expected = expected;
+        tc.steps = steps;
+      }
+      showToast('用例已更新');
+    } else {
+      const newId = 'TC-' + String(testCases.length + 1).padStart(3, '0');
+      testCases.push({
+        id: newId,
+        name,
+        description,
+        expected,
+        steps,
+        source: 'manual',
+        createTime: new Date().toLocaleString('zh-CN').replace(/\//g, '-'),
+        status: 'pending'
+      });
+      showToast('用例创建成功');
+    }
+    closeCaseModal();
+    renderCaseList();
+  }
+
+  // ========== 低代码测试 ==========
+  let isRecording = false;
+  let recordedSteps = [];
+  let recordTimer = null;
+  let recordSeconds = 0;
+
+  const simulatedActions = [
+    { action: '点击', target: '导航栏「首页」按钮', selector: '#nav-home', expect: '页面切换到首页' },
+    { action: '输入', target: '搜索框', selector: '.home-input', expect: '输入框显示输入内容' },
+    { action: '点击', target: '快捷操作「UI 缺陷快速检测」', selector: '.quick-action-btn:first-child', expect: '触发检测流程' },
+    { action: '点击', target: '导航栏「任务列表」', selector: '#nav-tasks', expect: '页面切换到任务列表' },
+    { action: '滚动', target: '任务列表页面', selector: '.table-wrapper', expect: '列表内容向下滚动' },
+    { action: '点击', target: '「查看会话」链接', selector: '.action-link', expect: '弹出会话详情' },
+    { action: '点击', target: '导航栏「发布检测」', selector: '#nav-release', expect: '页面切换到发布检测' },
+    { action: '点击', target: '「筛选」按钮', selector: '.btn-default', expect: '展开筛选面板' }
+  ];
+
+  function toggleRecording() {
+    if (!isRecording) {
+      startRecording();
+    } else {
+      stopRecording();
+    }
+  }
+
+  function startRecording() {
+    isRecording = true;
+    recordedSteps = [];
+    recordSeconds = 0;
+    document.getElementById('record-btn').textContent = '⏹ 停止录制';
+    document.getElementById('record-btn').style.background = '#ff4d4f';
+    document.getElementById('record-status').style.display = 'flex';
+    document.getElementById('lowcode-empty').style.display = 'none';
+    document.getElementById('lowcode-steps-panel').style.display = 'block';
+    document.getElementById('lowcode-step-list').innerHTML = '';
+    document.getElementById('lowcode-actions').style.display = 'none';
+
+    recordTimer = setInterval(() => {
+      recordSeconds++;
+      const minutes = String(Math.floor(recordSeconds / 60)).padStart(2, '0');
+      const seconds = String(recordSeconds % 60).padStart(2, '0');
+      document.getElementById('record-time').textContent = `${minutes}:${seconds}`;
+
+      if (recordedSteps.length < simulatedActions.length) {
+        const nextAction = simulatedActions[recordedSteps.length];
+        recordedSteps.push(nextAction);
+        appendRecordStep(nextAction, recordedSteps.length);
+      }
+    }, 1200);
+  }
+
+  function stopRecording() {
+    isRecording = false;
+    clearInterval(recordTimer);
+    document.getElementById('record-btn').textContent = '● 开始录制';
+    document.getElementById('record-btn').style.background = '#1677ff';
+    document.getElementById('record-status').style.display = 'none';
+    if (recordedSteps.length > 0) {
+      document.getElementById('lowcode-actions').style.display = 'flex';
+    }
+  }
+
+  function appendRecordStep(action, index) {
+    const list = document.getElementById('lowcode-step-list');
+    const item = document.createElement('div');
+    item.className = 'lowcode-step-item';
+    item.style.animationDelay = '0s';
+    item.innerHTML = `
+      <span class="step-index">${index}</span>
+      <div class="step-detail">
+        <span class="step-action-type">${action.action}</span>
+        <span class="step-target">${action.target}</span>
+        <span class="step-selector" title="${action.selector}">${action.selector}</span>
+      </div>
+      <span class="step-expect-text">${action.expect}</span>
+    `;
+    list.appendChild(item);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function exportLowcodeSteps() {
+    if (recordedSteps.length === 0) { showToast('没有可导出的步骤'); return; }
+    const content = recordedSteps.map((s, i) =>
+      `步骤${i + 1}: [${s.action}] ${s.target}\n  选择器: ${s.selector}\n  预期: ${s.expect}`
+    ).join('\n\n');
+    const blob = new Blob([`低代码录制步骤导出\n录制时间: ${new Date().toLocaleString()}\n\n${content}`], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `lowcode-steps-${Date.now()}.txt`;
+    link.click();
+    URL.revokeObjectURL(url);
+    showToast('步骤已导出');
+  }
+
+  function saveLowcodeAsCase() {
+    if (recordedSteps.length === 0) { showToast('没有可保存的步骤'); return; }
+    const caseName = prompt('请输入用例名称：', `低代码录制用例 ${new Date().toLocaleDateString()}`);
+    if (!caseName) return;
+    const newId = 'TC-' + String(testCases.length + 1).padStart(3, '0');
+    testCases.push({
+      id: newId,
+      name: caseName,
+      description: `由低代码录制生成，共 ${recordedSteps.length} 个操作步骤`,
+      expected: '所有录制步骤按预期执行完成',
+      steps: recordedSteps.map(s => ({
+        step: `[${s.action}] ${s.target}（${s.selector}）`,
+        stepExpect: s.expect
+      })),
+      source: 'lowcode',
+      createTime: new Date().toLocaleString('zh-CN').replace(/\//g, '-'),
+      status: 'pending'
+    });
+    showToast(`用例「${caseName}」已保存到用例管理`);
+    recordedSteps = [];
+    document.getElementById('lowcode-step-list').innerHTML = '';
+    document.getElementById('lowcode-actions').style.display = 'none';
+    document.getElementById('lowcode-empty').style.display = 'flex';
+    document.getElementById('lowcode-steps-panel').style.display = 'none';
+  }
+
+  // ========== Toast 提示 ==========
+  function showToast(message) {
+    let toast = document.getElementById('global-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'global-toast';
+      toast.style.cssText = 'position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.75);color:#fff;padding:10px 20px;border-radius:8px;font-size:14px;z-index:9999;transition:opacity 0.3s;pointer-events:none;';
+      document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.style.opacity = '1';
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => { toast.style.opacity = '0'; }, 2500);
+  }
+
+  // 页面切换时初始化
+  const originalSwitchPage = switchPage;
+  window.switchPage = function(pageName, navEl) {
+    originalSwitchPage(pageName, navEl);
+    if (pageName === 'cases') renderCaseList();
+  };
+
+  // ========== 任务执行页面 ==========
+  let executionTimer = null;
+  let currentExecutingCase = null;
+
+  function openCaseExecution(tc) {
+    currentExecutingCase = tc;
+    // 切换到执行页面（不通过导航，直接显示）
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-case-execution').classList.add('active');
+
+    // 填充基本信息
+    document.getElementById('exec-case-name').textContent = tc.name;
+    document.getElementById('exec-case-id').textContent = tc.id;
+
+    // 渲染左侧步骤列表（初始全部 pending）
+    renderExecSteps(tc.steps, -1);
+
+    // 渲染右侧执行明细（初始空）
+    document.getElementById('exec-detail-list').innerHTML = '';
+    document.getElementById('exec-summary').style.display = 'none';
+
+    // 切换到执行明细 tab
+    switchExecTab('detail');
+
+    // 开始模拟执行
+    startExecution(tc);
+  }
+
+  function renderExecSteps(steps, currentIndex) {
+    const container = document.getElementById('exec-step-list');
+    container.innerHTML = steps.map((s, i) => {
+      let statusIcon, statusClass;
+      if (i < currentIndex) {
+        statusIcon = '✓';
+        statusClass = 'exec-step-done';
+      } else if (i === currentIndex) {
+        statusIcon = '⟳';
+        statusClass = 'exec-step-running';
+      } else {
+        statusIcon = '○';
+        statusClass = 'exec-step-pending';
+      }
+      return `
+        <div class="exec-step-item ${statusClass}" id="exec-step-${i}">
+          <div class="exec-step-icon">${statusIcon}</div>
+          <div class="exec-step-content">
+            <div class="exec-step-title">第${i + 1}步：${s.step}</div>
+            <div class="exec-step-expect">${s.stepExpect}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function startExecution(tc) {
+    let stepIndex = 0;
+    const totalSteps = tc.steps.length;
+    const detailList = document.getElementById('exec-detail-list');
+    detailList.innerHTML = '';
+
+    clearInterval(executionTimer);
+    executionTimer = setInterval(() => {
+      if (stepIndex >= totalSteps) {
+        clearInterval(executionTimer);
+        // 执行完成
+        const passed = Math.random() > 0.25;
+        tc.status = passed ? 'passed' : 'failed';
+        renderCaseList();
+        showExecSummary(tc, passed);
+        renderExecSteps(tc.steps, totalSteps); // 全部完成
+        return;
+      }
+
+      const step = tc.steps[stepIndex];
+      renderExecSteps(tc.steps, stepIndex);
+
+      // 追加执行明细卡片
+      const isPassed = Math.random() > 0.2;
+      const card = document.createElement('div');
+      card.className = 'exec-detail-card';
+      card.innerHTML = `
+        <div class="exec-detail-card-header">
+          <span class="exec-check-type-tag">端到端检测</span>
+          <span class="exec-check-result ${isPassed ? 'pass' : 'fail'}">${isPassed ? '通过' : '不通过'}</span>
+        </div>
+        <div class="exec-detail-row">
+          <span class="exec-detail-label">测试步骤：</span>
+          <span class="exec-detail-value">${step.step}</span>
+        </div>
+        <div class="exec-detail-row">
+          <span class="exec-detail-label">执行记录：</span>
+          <span class="exec-detail-value exec-detail-muted">${isPassed ? '步骤执行完成，操作响应正常' : '步骤执行异常，元素未找到'}</span>
+        </div>
+        <div class="exec-detail-row">
+          <span class="exec-detail-label">预期结果：</span>
+          <span class="exec-detail-value">${step.stepExpect}</span>
+        </div>
+        <div class="exec-detail-row">
+          <span class="exec-detail-label">判断依据：</span>
+          <span class="exec-detail-value exec-detail-judge">${isPassed
+            ? `根据用例描述和操作信息，测试步骤已执行完成：${step.step}，操作结果符合预期，${step.stepExpect}。`
+            : `根据用例描述和操作信息，测试步骤执行异常：${step.step}，实际结果与预期不符，${step.stepExpect}未能验证通过。`
+          }</span>
+        </div>
+      `;
+      detailList.appendChild(card);
+      detailList.scrollTop = detailList.scrollHeight;
+
+      stepIndex++;
+    }, 1000);
+  }
+
+  function showExecSummary(tc, passed) {
+    const summary = document.getElementById('exec-summary');
+    summary.style.display = 'flex';
+    summary.innerHTML = `
+      <div class="exec-summary-icon ${passed ? 'pass' : 'fail'}">${passed ? '✓' : '✗'}</div>
+      <div class="exec-summary-text">
+        <div class="exec-summary-title">执行${passed ? '通过' : '失败'}</div>
+        <div class="exec-summary-desc">用例「${tc.name}」已执行完成，共 ${tc.steps.length} 个步骤</div>
+      </div>
+      <button class="btn-default" onclick="backToCaseList()" style="margin-left:auto;">返回用例列表</button>
+    `;
+  }
+
+  function backToCaseList() {
+    clearInterval(executionTimer);
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-cases').classList.add('active');
+    document.getElementById('nav-cases').classList.add('active');
+    renderCaseList();
+  }
+
+  function switchExecTab(tabName) {
+    document.querySelectorAll('.exec-tab-item').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.exec-tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('exec-tab-' + tabName).classList.add('active');
+    document.getElementById('exec-panel-' + tabName).classList.add('active');
+  }
+</script>
+
+<!-- ========== 用例管理页面 ========== -->
+<style>
+  /* 用例管理 & 低代码 通用样式 */
+  .source-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .source-tag.manual { background: #e6f4ff; color: #1677ff; }
+  .source-tag.lowcode { background: #f6ffed; color: #52c41a; }
+
+  .status-dot.fail { background: #ff4d4f; }
+
+  /* 弹窗遮罩 */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.active { display: flex; }
+
+  .modal-box {
+    background: #fff;
+    border-radius: 12px;
+    width: 680px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    overflow: hidden;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px 14px;
+    border-bottom: 1px solid #f0f0f0;
+    flex-shrink: 0;
+  }
+
+  .modal-header h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1f2329;
+  }
+
+  .modal-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: #f5f5f5;
+    cursor: pointer;
+    font-size: 16px;
+    color: #8c8c8c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  .modal-close:hover { background: #e8e8e8; color: #1f2329; }
+
+  .modal-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px;
+  }
+
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 24px;
+    border-top: 1px solid #f0f0f0;
+    flex-shrink: 0;
+  }
+
+  /* 表单样式 */
+  .form-item {
+    margin-bottom: 18px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #1f2329;
+    margin-bottom: 6px;
+  }
+
+  .form-label .required { color: #ff4d4f; margin-left: 2px; }
+
+  .form-input, .form-textarea {
+    width: 100%;
+    border: 1px solid #d9d9d9;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 14px;
+    color: #1f2329;
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: inherit;
+    background: #fff;
+  }
+
+  .form-input:focus, .form-textarea:focus {
+    border-color: #1677ff;
+    box-shadow: 0 0 0 2px rgba(22,119,255,0.1);
+  }
+
+  .form-textarea { resize: vertical; min-height: 72px; }
+
+  /* 步骤列表 */
+  .steps-section-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: #1f2329;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .step-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    background: #fafafa;
+    border-radius: 8px;
+    border: 1px solid #f0f0f0;
+  }
+
+  .step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #1677ff;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 6px;
+  }
+
+  .step-inputs {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .step-input {
+    width: 100%;
+    border: 1px solid #e8e8e8;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 13px;
+    color: #1f2329;
+    outline: none;
+    background: #fff;
+    transition: border-color 0.2s;
+  }
+
+  .step-input:focus { border-color: #1677ff; }
+  .step-input::placeholder { color: #bfbfbf; }
+
+  .step-del-btn {
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: transparent;
+    color: #bfbfbf;
+    font-size: 18px;
+    cursor: pointer;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 4px;
+    transition: color 0.2s, background 0.2s;
+    flex-shrink: 0;
+  }
+  .step-del-btn:hover { color: #ff4d4f; background: #fff1f0; }
+
+  .add-step-btn {
+    width: 100%;
+    border: 1px dashed #d9d9d9;
+    border-radius: 8px;
+    padding: 8px;
+    background: transparent;
+    color: #8c8c8c;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .add-step-btn:hover { border-color: #1677ff; color: #1677ff; background: #f0f7ff; }
+
+  /* 低代码测试页面 */
+  .lowcode-page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .lowcode-header {
+    padding: 16px 24px 12px;
+    border-bottom: 1px solid #f0f0f0;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .lowcode-title-area h2 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1f2329;
+  }
+
+  .lowcode-title-area p {
+    font-size: 13px;
+    color: #8c8c8c;
+    margin-top: 2px;
+  }
+
+  .lowcode-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .record-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 18px;
+    background: #1677ff;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .record-btn:hover { opacity: 0.88; }
+
+  .record-status {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: #fff1f0;
+    border: 1px solid #ffccc7;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #ff4d4f;
+  }
+
+  .record-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ff4d4f;
+    animation: blink 1s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  .lowcode-body {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 24px;
+    gap: 12px;
+  }
+
+  .lowcode-url-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #f5f5f5;
+    border-radius: 8px;
+    border: 1px solid #e8e8e8;
+  }
+
+  .lowcode-url-bar .url-label {
+    font-size: 12px;
+    color: #8c8c8c;
+    white-space: nowrap;
+  }
+
+  .lowcode-url-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    color: #1f2329;
+    outline: none;
+  }
+
+  .lowcode-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #bfbfbf;
+    gap: 12px;
+  }
+
+  .lowcode-empty svg { opacity: 0.3; }
+  .lowcode-empty p { font-size: 14px; }
+
+  .lowcode-steps-panel {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .lowcode-steps-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .lowcode-steps-header span {
+    font-size: 13px;
+    font-weight: 500;
+    color: #1f2329;
+  }
+
+  .lowcode-step-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .lowcode-step-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #fff;
+    border: 1px solid #f0f0f0;
+    border-radius: 8px;
+    animation: slideIn 0.3s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-index {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #e8f0fe;
+    color: #1677ff;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .step-detail {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .step-action-type {
+    padding: 2px 8px;
+    background: #f0f7ff;
+    color: #1677ff;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .step-target {
+    font-size: 13px;
+    color: #1f2329;
+  }
+
+  .step-selector {
+    font-size: 11px;
+    color: #bfbfbf;
+    font-family: monospace;
+  }
+
+  .step-expect-text {
+    font-size: 12px;
+    color: #52c41a;
+    white-space: nowrap;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lowcode-actions {
+    display: none;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid #f0f0f0;
+    flex-shrink: 0;
+  }
+</style>
+
+<!-- 用例管理页面 HTML -->
+<script>
+  // 在 DOM 加载后插入页面
+  document.addEventListener('DOMContentLoaded', function() {
+    const mainContent = document.querySelector('.content');
+
+    // 插入用例管理页面
+    const casesPage = document.createElement('div');
+    casesPage.className = 'page list-page';
+    casesPage.id = 'page-cases';
+    casesPage.innerHTML = `
+      <div class="page-header">
+        <div class="page-breadcrumb">
+          <span>DI测试</span>
+          <span class="sep">/</span>
+          <span class="current">用例管理</span>
+        </div>
+        <div class="tab-bar">
+          <div class="tab-item active">全部</div>
+          <div class="tab-item">手动创建</div>
+          <div class="tab-item">低代码录制</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button class="btn-primary" onclick="openCreateCase()">＋ 新建用例</button>
+        <div style="margin-left:auto; display:flex; gap:8px; align-items:center;">
+          <div class="search-input-wrapper" style="min-width:200px;">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="搜索用例名称" oninput="filterCases(this.value)">
+          </div>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>用例ID</th>
+              <th>用例名称</th>
+              <th>用例描述</th>
+              <th>预期结果</th>
+              <th>步骤数</th>
+              <th>来源</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="case-table-body">
+          </tbody>
+        </table>
+      </div>
+    `;
+    mainContent.appendChild(casesPage);
+
+    // 插入低代码测试页面
+    const lowcodePage = document.createElement('div');
+    lowcodePage.className = 'page';
+    lowcodePage.id = 'page-lowcode';
+    lowcodePage.innerHTML = `
+      <div class="lowcode-page">
+        <div class="lowcode-header">
+          <div class="lowcode-title-area">
+            <h2>低代码测试</h2>
+            <p>录制网页操作步骤，自动生成可执行的测试用例</p>
+          </div>
+          <div class="lowcode-controls">
+            <div class="record-status" id="record-status">
+              <span class="record-dot"></span>
+              <span>录制中</span>
+              <span id="record-time" style="font-weight:600;">00:00</span>
+            </div>
+            <button class="record-btn" id="record-btn" onclick="toggleRecording()">● 开始录制</button>
+          </div>
+        </div>
+
+        <div class="lowcode-body">
+          <div class="lowcode-url-bar">
+            <span class="url-label">目标页面：</span>
+            <input class="lowcode-url-input" id="lowcode-url" placeholder="输入要录制的页面 URL，如 https://example.com" value="https://baobao.antgroup.com">
+            <button class="btn-default" style="flex-shrink:0;" onclick="showToast('请先点击「开始录制」')">打开页面</button>
+          </div>
+
+          <div class="lowcode-empty" id="lowcode-empty">
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="32" r="28" stroke="#d9d9d9" stroke-width="2"/>
+              <circle cx="32" cy="32" r="8" fill="#d9d9d9"/>
+              <path d="M32 8v8M32 48v8M8 32h8M48 32h8" stroke="#d9d9d9" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <p>点击「开始录制」，在目标页面上进行操作</p>
+            <p style="font-size:12px;">系统将自动捕获您的每一步操作并生成测试步骤</p>
+          </div>
+
+          <div class="lowcode-steps-panel" id="lowcode-steps-panel">
+            <div class="lowcode-steps-header">
+              <span>录制步骤</span>
+              <span id="step-count-label" style="color:#8c8c8c;font-weight:400;"></span>
+            </div>
+            <div class="lowcode-step-list" id="lowcode-step-list"></div>
+          </div>
+
+          <div class="lowcode-actions" id="lowcode-actions">
+            <button class="btn-default" onclick="exportLowcodeSteps()">⬇ 导出步骤</button>
+            <button class="btn-primary" onclick="saveLowcodeAsCase()">💾 保存为测试用例</button>
+          </div>
+        </div>
+      </div>
+    `;
+    mainContent.appendChild(lowcodePage);
+
+    // 初始化用例列表
+    renderCaseList();
+  });
+
+  function filterCases(keyword) {
+    const rows = document.querySelectorAll('#case-table-body tr');
+    rows.forEach(row => {
+      const text = row.textContent.toLowerCase();
+      row.style.display = text.includes(keyword.toLowerCase()) ? '' : 'none';
+    });
+  }
+</script>
+
+<!-- ========== 任务执行页面 CSS ========== -->
+<style>
+  /* 任务执行页面布局 */
+  #page-case-execution {
+    display: none;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+  }
+  #page-case-execution.active { display: flex; }
+
+  .exec-page-header {
+    padding: 14px 24px;
+    border-bottom: 1px solid #f0f0f0;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .exec-back-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #595959;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid #e8e8e8;
+    background: #fff;
+    transition: all 0.2s;
+  }
+  .exec-back-btn:hover { color: #1677ff; border-color: #1677ff; }
+
+  .exec-page-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1f2329;
+  }
+
+  .exec-page-subtitle {
+    font-size: 12px;
+    color: #8c8c8c;
+    margin-left: 4px;
+  }
+
+  .exec-body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* 左侧步骤面板 */
+  .exec-left-panel {
+    width: 300px;
+    flex-shrink: 0;
+    border-right: 1px solid #f0f0f0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #fafafa;
+  }
+
+  .exec-left-header {
+    padding: 14px 16px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #1f2329;
+    border-bottom: 1px solid #f0f0f0;
+    flex-shrink: 0;
+    background: #fff;
+  }
+
+  .exec-step-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .exec-step-item {
+    display: flex;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #fff;
+    border: 1px solid #f0f0f0;
+    transition: all 0.3s;
+  }
+
+  .exec-step-item.exec-step-done {
+    border-color: #b7eb8f;
+    background: #f6ffed;
+  }
+
+  .exec-step-item.exec-step-running {
+    border-color: #91caff;
+    background: #e6f4ff;
+    box-shadow: 0 0 0 2px rgba(22,119,255,0.1);
+  }
+
+  .exec-step-item.exec-step-pending {
+    opacity: 0.6;
+  }
+
+  .exec-step-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .exec-step-done .exec-step-icon {
+    background: #52c41a;
+    color: #fff;
+    font-size: 12px;
+  }
+
+  .exec-step-running .exec-step-icon {
+    background: #1677ff;
+    color: #fff;
+    font-size: 14px;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .exec-step-pending .exec-step-icon {
+    background: #f0f0f0;
+    color: #bfbfbf;
+    font-size: 10px;
+  }
+
+  .exec-step-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .exec-step-title {
+    font-size: 13px;
+    color: #1f2329;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .exec-step-expect {
+    font-size: 12px;
+    color: #8c8c8c;
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+
+  /* 右侧内容面板 */
+  .exec-right-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Tab 栏 */
+  .exec-tab-bar {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #f0f0f0;
+    padding: 0 24px;
+    flex-shrink: 0;
+    background: #fff;
+  }
+
+  .exec-tab-item {
+    padding: 12px 16px;
+    font-size: 14px;
+    color: #595959;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .exec-tab-item:hover { color: #1677ff; }
+
+  .exec-tab-item.active {
+    color: #1677ff;
+    border-bottom-color: #1677ff;
+    font-weight: 500;
+  }
+
+  /* Tab 面板 */
+  .exec-tab-panel {
+    display: none;
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 24px;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .exec-tab-panel.active { display: flex; }
+
+  /* 执行结果汇总条 */
+  .exec-summary {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid #f0f0f0;
+    background: #fafafa;
+    flex-shrink: 0;
+    margin-bottom: 4px;
+  }
+
+  .exec-summary-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .exec-summary-icon.pass { background: #52c41a; color: #fff; }
+  .exec-summary-icon.fail { background: #ff4d4f; color: #fff; }
+
+  .exec-summary-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2329;
+  }
+
+  .exec-summary-desc {
+    font-size: 12px;
+    color: #8c8c8c;
+    margin-top: 2px;
+  }
+
+  /* 执行明细卡片 */
+  .exec-detail-card {
+    border: 1px solid #f0f0f0;
+    border-radius: 8px;
+    padding: 14px 16px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    animation: fadeInUp 0.3s ease;
+    flex-shrink: 0;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .exec-detail-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f5f5f5;
+  }
+
+  .exec-check-type-tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    background: #e6f4ff;
+    color: #1677ff;
+    border: 1px solid #bae0ff;
+  }
+
+  .exec-check-result {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .exec-check-result.pass {
+    background: #f6ffed;
+    color: #52c41a;
+    border: 1px solid #b7eb8f;
+  }
+
+  .exec-check-result.fail {
+    background: #fff1f0;
+    color: #ff4d4f;
+    border: 1px solid #ffccc7;
+  }
+
+  .exec-detail-row {
+    display: flex;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .exec-detail-label {
+    color: #8c8c8c;
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-width: 70px;
+  }
+
+  .exec-detail-value {
+    color: #1f2329;
+    flex: 1;
+  }
+
+  .exec-detail-muted { color: #8c8c8c; }
+
+  .exec-detail-judge {
+    color: #595959;
+    background: #fafafa;
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 12px;
+    line-height: 1.7;
+    border: 1px solid #f0f0f0;
+  }
+
+  /* 运行日志面板 */
+  .exec-log-panel {
+    background: #1a1a2e;
+    border-radius: 8px;
+    padding: 16px;
+    font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+    font-size: 12px;
+    color: #a8ff78;
+    line-height: 1.8;
+    flex: 1;
+    overflow-y: auto;
+    min-height: 200px;
+  }
+
+  .exec-log-line { margin-bottom: 2px; }
+  .exec-log-line.info { color: #a8ff78; }
+  .exec-log-line.warn { color: #ffd700; }
+  .exec-log-line.error { color: #ff6b6b; }
+  .exec-log-line.muted { color: #666; }
+</style>
+
+<!-- ========== 任务执行页面 HTML ========== -->
+<div class="page" id="page-case-execution">
+  <div class="exec-page-header">
+    <button class="exec-back-btn" onclick="backToCaseList()">← 返回</button>
+    <span class="exec-page-title" id="exec-case-name">用例执行</span>
+    <span class="exec-page-subtitle" id="exec-case-id"></span>
+  </div>
+  <div class="exec-body">
+    <!-- 左侧：执行步骤进度 -->
+    <div class="exec-left-panel">
+      <div class="exec-left-header">执行步骤</div>
+      <div class="exec-step-list" id="exec-step-list"></div>
+    </div>
+    <!-- 右侧：执行明细/测试报告/运行日志 -->
+    <div class="exec-right-panel">
+      <div class="exec-tab-bar">
+        <div class="exec-tab-item active" id="exec-tab-detail" onclick="switchExecTab('detail')">
+          ≡ 执行明细
+        </div>
+        <div class="exec-tab-item" id="exec-tab-report" onclick="switchExecTab('report')">
+          □ 测试报告
+        </div>
+        <div class="exec-tab-item" id="exec-tab-log" onclick="switchExecTab('log')">
+          ☰ 运行日志
+        </div>
+      </div>
+      <!-- 执行明细 -->
+      <div class="exec-tab-panel active" id="exec-panel-detail">
+        <div class="exec-summary" id="exec-summary"></div>
+        <div id="exec-detail-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+      <!-- 测试报告 -->
+      <div class="exec-tab-panel" id="exec-panel-report">
+        <div style="color:#8c8c8c;font-size:13px;padding:40px 0;text-align:center;">
+          执行完成后生成测试报告
+        </div>
+      </div>
+      <!-- 运行日志 -->
+      <div class="exec-tab-panel" id="exec-panel-log">
+        <div class="exec-log-panel" id="exec-log-content">
+          <div class="exec-log-line muted">[SmartTest] 初始化执行环境...</div>
+          <div class="exec-log-line info">[SmartTest] 用例加载完成，开始执行</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 新建/编辑用例弹窗 -->
+<div class="modal-overlay" id="case-modal" onclick="if(event.target===this)closeCaseModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="case-modal-title">新建用例</h3>
+      <button class="modal-close" onclick="closeCaseModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-item">
+        <label class="form-label">用例名称<span class="required">*</span></label>
+        <input class="form-input" id="case-form-name" placeholder="请输入用例名称，如：首页加载验证">
+      </div>
+      <div class="form-item">
+        <label class="form-label">用例描述</label>
+        <textarea class="form-textarea" id="case-form-desc" placeholder="描述该用例的测试目的和范围"></textarea>
+      </div>
+      <div class="form-item">
+        <label class="form-label">预期结果<span class="required">*</span></label>
+        <textarea class="form-textarea" id="case-form-expected" placeholder="描述执行该用例后的预期结果" style="min-height:56px;"></textarea>
+      </div>
+      <div class="form-item">
+        <div class="steps-section-title">
+          <span>测试步骤</span>
+          <span style="font-size:12px;color:#8c8c8c;font-weight:400;">每步包含操作描述和步骤预期</span>
+        </div>
+        <div id="step-list"></div>
+        <button class="add-step-btn" onclick="addStep()">＋ 添加步骤</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-default" onclick="closeCaseModal()">取消</button>
+      <button class="btn-primary" onclick="saveCase()">保存用例</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
